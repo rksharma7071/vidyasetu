@@ -1,29 +1,33 @@
-import mongoose, { model } from "mongoose";
-
+import mongoose from "mongoose";
 
 const userSchema = new mongoose.Schema(
-    {
-        institutionId: { type: mongoose.Schema.Types.ObjectId, ref: "Institution", default: null },
-        firstName: { type: String, required: true, trim: true },
-        lastName: { type: String, trim: true },
-        email: { type: String, required: true, lowercase: true, unique: true, trim: true },
-        password: { type: String, required: true, minlength: 8 },
-        role: {
-            type: String,
-            enum: ["super_admin", "college_admin", "teacher", "student", "parent"],
-            required: true
-        },
-        status: {
-            type: String,
-            enum: ["pending", "active", "suspended"],
-            default: "pending"
-        },
-        lastLogin: { type: Date, default: null },
+  {
+    college_id: {
+      type: mongoose.Schema.ObjectId,
+      ref: "College",
+      required: true,
     },
-    {
-        timestamps: true
-    }
-)
+    email: {
+      type: String,
+      required: true,
+      trim: true,
+      lowercase: true,
+      unique: true,
+    },
+    status: {
+      type: String,
+      enum: ["active", "inactive"],
+      default: "active",
+    },
+  },
+  {
+    timestamps: true,
+    versionKey: false,
+    autoIndex: false,
+  },
+);
+
+userSchema.index({ college_id: 1, status: 1 });
 
 const User = mongoose.model("User", userSchema);
 export default User;
